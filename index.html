@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ain Meu Czinho - Automação</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Importação do Lucide Icons para o símbolo da casa -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .sound-button {
+            transition: transform 0.1s, box-shadow 0.1s;
+            box-shadow: 0 8px 0 #9d174d;
+        }
+        .sound-button:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #9d174d;
+        }
+        @keyframes pulse-pink {
+            0% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(236, 72, 153, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0); }
+        }
+        .pulse {
+            animation: pulse-pink 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-pink-50 min-h-screen flex flex-col items-center justify-center font-sans">
+
+    <div class="bg-white p-10 rounded-3xl shadow-2xl text-center max-w-sm w-full mx-4 border border-pink-100">
+        <h1 class="text-2xl font-black text-pink-600 mb-2 tracking-tighter">SISTEMA AUTOMÁTICO</h1>
+        <p class="text-gray-400 text-xs mb-8 uppercase tracking-widest font-semibold">Iniciação de Áudio</p>
+        
+        <!-- Botão com Símbolo de Casa -->
+        <div class="relative inline-block mb-8">
+            <button id="playBtn" class="sound-button w-36 h-36 bg-pink-500 rounded-full flex items-center justify-center pulse focus:outline-none">
+                <!-- Ícone da Casa -->
+                <i data-lucide="home" class="w-20 h-20 text-white"></i>
+            </button>
+        </div>
+
+        <div id="statusContainer" class="space-y-3">
+            <div id="statusLabel" class="text-sm font-bold text-pink-400 animate-pulse uppercase">
+                A executar automação...
+            </div>
+            <div id="interactionHint" class="hidden text-gray-500 text-xs leading-relaxed bg-pink-50 p-3 rounded-lg border border-pink-100">
+                O áudio foi bloqueado pelo sistema.<br>
+                <strong>Toque na casa</strong> para ativar.
+            </div>
+        </div>
+    </div>
+
+    <!-- Áudio: Ain meu czinho -->
+    <audio id="audioPlayer" preload="auto">
+        <source src="https://www.myinstants.com/media/sounds/ain-meu-cznho.mp3" type="audio/mpeg">
+        Navegador incompatível.
+    </audio>
+
+    <script>
+        // Inicializa ícones
+        lucide.createIcons();
+
+        const audio = document.getElementById('audioPlayer');
+        const playBtn = document.getElementById('playBtn');
+        const statusLabel = document.getElementById('statusLabel');
+        const hint = document.getElementById('interactionHint');
+
+        function triggerAudio() {
+            audio.currentTime = 0;
+            audio.play().then(() => {
+                statusLabel.innerText = "AUTOMAÇÃO ATIVA!";
+                statusLabel.classList.remove('animate-pulse', 'text-pink-400', 'text-orange-500');
+                statusLabel.classList.add('text-green-500');
+                hint.classList.add('hidden');
+            }).catch(error => {
+                console.log("Autoplay bloqueado aguardando interação.");
+                statusLabel.innerText = "Aguardando Permissão";
+                statusLabel.classList.remove('text-pink-400');
+                statusLabel.classList.add('text-orange-500');
+                hint.classList.remove('hidden');
+            });
+        }
+
+        // Tenta rodar a automação o mais rápido possível
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(triggerAudio, 100);
+        });
+
+        // Tentativa secundária
+        window.onload = () => {
+            setTimeout(triggerAudio, 400);
+        };
+
+        // Clique manual no símbolo da casa
+        playBtn.addEventListener('click', () => {
+            triggerAudio();
+        });
+
+        // Resetar quando terminar
+        audio.onended = () => {
+            statusLabel.innerText = "CICLO CONCLUÍDO";
+            statusLabel.classList.remove('text-green-500');
+            statusLabel.classList.add('text-pink-400');
+        };
+    </script>
+</body>
+</html>
